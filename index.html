@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181e1c">
+<title>雨夜电台 · Rainline Radio</title>
+<style>
+:root{color-scheme:dark;--bg:#171c1a;--panel:#232925;--line:#424840;--ink:#ede8d9;--muted:#b0b6a6;--orange:#ff956d;--accent:#b7d7a7;--mono:Consolas,"Courier New",monospace;--sans:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;--serif:"Songti SC","Noto Serif CJK SC","SimSun",serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 34% -40%,#343e34 0,transparent 65%),var(--bg);color:var(--ink);font:16px/1.5 var(--sans);min-height:100vh}
+button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #ffb080;outline-offset:4px}
+.wrap{max-width:1320px;margin:auto;padding:34px clamp(20px,4.4vw,68px) 24px}
+header,.brand,.utility,.sound,.tag,.face-top,.face-bottom,.row,.band-head,.card-top,.card-bottom,.dialog-head,.dialog-foot,.logfoot{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;margin-bottom:30px}
+.brand{gap:16px}.brand-icon{display:grid;place-items:center;width:51px;height:51px;border-radius:13px;background:#eadfbe;color:#232a25;box-shadow:inset 0 0 0 2px #c6bb98}
+canvas.symbol{width:24px;height:24px;display:block}.brand-icon .symbol{width:38px;height:38px}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(32px,3.2vw,46px)/1.05 var(--serif);letter-spacing:.05em}
+.brand small,.micro,.tag,.freq,.clock,.dial-label,.band-freq,.subnum,.legend,.logfoot,.mail-no{font-family:var(--mono)}
+.brand small{display:block;margin-top:5px;color:#c2c5b2;font-size:12px;letter-spacing:.18em;line-height:1}
+.utility{gap:18px}.tag{font-size:13px;color:var(--muted);gap:8px}.lamp{width:7px;height:7px;background:var(--accent);border-radius:50%;display:inline-block;box-shadow:0 0 8px #c8e5ae42}
+.sound{background:#2b302a;border:1px solid #5c6254;border-radius:99px;gap:9px;padding:9px 16px;font-size:14px}.sound:hover,.soft:hover{background:#374033}.sound[aria-pressed=true]{border-color:var(--accent)}.sound .symbol{width:20px;height:20px}
+.receiver{position:relative;padding:20px;border-radius:21px;border:1px solid #555b4e;background:linear-gradient(145deg,#343a32,#272d27 50%,#2d322b);box-shadow:inset 0 1px #ffffff12,0 16px 34px #0003}
+.receiver:before,.receiver:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#141813;box-shadow:0 1px #747967;top:7px}.receiver:before{left:11px}.receiver:after{right:11px}
+.deck{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(316px,1fr);gap:22px}
+.screen{min-width:0;display:flex;flex-direction:column;position:relative;align-self:stretch;background:#1c221d;border:1px solid #141914;border-radius:12px;box-shadow:inset 0 2px 4px #070a07aa,0 1px #79816b55;padding:11px}
+.face-top,.face-bottom{justify-content:space-between;color:#bdc3ac;font-size:12px;gap:8px}
+.face-top{margin:0 3px 10px}.face-bottom{margin:9px 3px 0}.micro{font-size:12px;letter-spacing:.11em}.face-top b{font-weight:500}.artbox{position:relative;background:#192a25;border-radius:4px;overflow:hidden;flex:1;min-height:0;isolation:isolate}
+#scene{display:block;width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated;object-fit:cover}
+.overlay-text{position:absolute;left:13px;top:13px;color:#e9f3d9;background:#172820d9;border:1px solid #d6e6c451;padding:4px 7px;font:12px var(--mono);letter-spacing:.11em;border-radius:2px}
+.clock{letter-spacing:.08em;font-variant-numeric:tabular-nums}.sigbars{display:inline-flex;gap:3px;align-items:flex-end;height:14px}.sigbars i{display:block;width:3px;background:#687266}.sigbars i:nth-child(1){height:4px}.sigbars i:nth-child(2){height:7px}.sigbars i:nth-child(3){height:10px}.sigbars i:nth-child(4){height:13px}.sigbars i.on{background:var(--accent)}
+.control{min-width:0;padding:7px 7px 4px 1px;display:flex;flex-direction:column}
+.row{justify-content:space-between;gap:8px}.control .micro{color:var(--muted);font-size:12px}.grille{width:67px;height:18px;background:radial-gradient(circle,#10170f 1.2px,transparent 1.8px) 0 0/6px 5px;opacity:.85}
+.freq{font-size:clamp(60px,5.3vw,82px);letter-spacing:-.095em;line-height:.98;font-weight:bold;font-variant-numeric:tabular-nums;color:var(--accent);margin:13px 0 8px}.freq small{font-size:17px;font-weight:normal;letter-spacing:0;margin-left:12px}
+.control h2{font:700 clamp(28px,2.5vw,38px)/1.3 var(--serif);letter-spacing:.05em}.excerpt{margin:8px 0 16px;color:#c2c7b7;line-height:1.65;font-size:15px;min-height:1.65em}
+.soft{background:#2c322a;border:1px solid #717766;border-radius:6px;display:flex;align-items:center;gap:8px;align-self:flex-start;font-size:14px;padding:7px 12px}.soft .symbol{width:19px;height:19px}.soft:disabled{opacity:.5;cursor:default}
+.tuner{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:16px;align-items:center}
+.dial-label{font-size:12px;color:#c5c8b8;letter-spacing:.06em}.tune-scale{margin-top:4px;position:relative;height:27px;background:repeating-linear-gradient(to right,#737b68 0 1px,transparent 1px 5% ) left bottom/100% 7px no-repeat,repeating-linear-gradient(to right,#909983 0 1px,transparent 1px 25%) left bottom/100% 13px no-repeat;border-bottom:1px solid #707864}
+input[type=range]{position:absolute;inset:0;appearance:none;-webkit-appearance:none;width:100%;height:100%;margin:0;background:transparent;cursor:ew-resize}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:4px;height:25px;background:var(--orange);border-radius:2px;box-shadow:0 0 0 1px #221c12}
+input[type=range]::-moz-range-thumb{width:4px;height:25px;background:var(--orange);border:0;border-radius:2px}
+.legend{display:flex;justify-content:space-between;font-size:12px;color:#abb29f;margin-top:3px;font-variant-numeric:tabular-nums}
+.knob{position:relative;touch-action:none;cursor:ns-resize;aspect-ratio:1;width:58px;border-radius:50%;border:3px solid #171b16;background:repeating-conic-gradient(#586053 0 2deg,#373d34 2deg 6deg);box-shadow:0 1px #7b816c,0 3px 6px #101410aa}
+.knob:before{content:"";position:absolute;inset:5px;border-radius:50%;background:linear-gradient(140deg,#646b59,#383e35 75%);box-shadow:inset 0 1px 1px #9b9f86}.knob:after{content:"";position:absolute;left:calc(50% - 2px);width:4px;top:6px;height:12px;border-radius:3px;background:var(--orange);transform-origin:2px 20px;transform:rotate(var(--angle,-118deg))}
+.band-head{justify-content:space-between;margin:27px 0 12px}.band-head h2{font:700 22px var(--serif);letter-spacing:.07em}.subnum{font-size:13px;color:var(--muted)}.bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.preset{--sc:#bbd2a4;position:relative;text-align:left;min-width:0;border-radius:9px;background:#222722;border:1px solid #454c40;padding:13px 15px;overflow:hidden}.preset[aria-pressed=true]{background:#30392d;border-color:var(--sc);box-shadow:inset 3px 0 var(--sc)}
+.preset:hover{background:#32392f;border-color:#8c9582}.card-top,.card-bottom{justify-content:space-between;gap:8px}.card-top{margin-bottom:9px}.band-freq{color:var(--sc);font-size:19px;letter-spacing:-.06em}.band-freq small{font-size:12px;letter-spacing:.01em}.card-top .symbol{width:24px;height:24px;color:var(--sc)}
+.card-name{font-size:16px;font-weight:600}.read-mark{font-size:12px;color:#b8bfae}.logfoot{justify-content:space-between;color:#a4ac9c;font-size:12px;border-top:1px solid #3b4239;margin-top:24px;padding-top:13px;gap:12px}.logfoot span:last-child{letter-spacing:.055em}
+dialog{color:#302e25;width:min(500px,calc(100vw - 34px));padding:0;background:#e9e2c9;border:1px solid #413e32;border-radius:8px;box-shadow:0 24px 90px #0008;max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#0c130fe0}article{padding:clamp(23px,5vw,38px);position:relative;background:repeating-linear-gradient(103deg,transparent 0 3px,#80683b06 3px 4px),#ede7d1}
+.dialog-head,.dialog-foot{justify-content:space-between;gap:8px}.mail-no{font-size:12px;letter-spacing:.07em;color:#655e4d}.close{display:grid;place-items:center;border:1px solid #888474;color:#37372d;border-radius:50%;width:33px;height:33px;background:transparent;font-size:23px;line-height:1}.close:hover{background:#d9d1b8}
+article h2{font:700 32px/1.3 var(--serif);margin:25px 0 16px}.paper{font:18px/1.95 var(--serif);color:#38372e}.paper p+p{margin-top:13px}.dialog-foot{border-top:1px dashed #999280;margin-top:26px;padding-top:14px}.stamp{color:#8a452f;border:2px double #965c43;border-radius:3px;transform:rotate(-5deg);padding:2px 7px;font:700 14px var(--serif);letter-spacing:.1em}
+@media(min-width:1150px){.receiver{padding:24px}.deck{gap:29px}.control{padding:10px 10px 8px 1px}.tuner{margin-top:25px}.face-top,.face-bottom{margin-left:5px;margin-right:5px}.screen{padding:13px}.excerpt{margin-bottom:18px}.preset{padding:16px 19px}}
+@media(max-width:880px){.wrap{padding:24px 20px}.deck{grid-template-columns:minmax(0,1.2fr) minmax(275px,1fr);gap:14px}.receiver{padding:15px}.control{padding-right:0}.excerpt{font-size:14px}.bands{gap:8px}.preset{padding:12px}.read-mark{font-size:12px}}
+@media(max-width:700px){.wrap{padding:20px 14px}.brand{gap:10px}.brand-icon{width:44px;height:44px}.brand-icon .symbol{width:32px;height:32px}.brand small{font-size:11px}.utility .tag{display:none}header{margin-bottom:18px;gap:8px}.sound{padding:8px 11px}.receiver{border-radius:15px;padding:12px}.deck{grid-template-columns:1fr;gap:15px}.screen{padding:8px}.artbox{aspect-ratio:1.72;flex:auto}.face-top{margin-bottom:6px}.face-bottom{margin-top:6px}.control{padding:1px 5px 5px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.control>.row{grid-column:1/-1}.freq{font-size:55px;grid-column:1;margin:7px 0 3px}.freq small{font-size:14px}.control h2{grid-column:1;font-size:26px}.excerpt{grid-column:1/-1;margin:6px 0 1px}.soft{grid-column:2;grid-row:2/4;align-self:center}.tuner{grid-column:1/-1;margin-top:12px;padding-top:10px}.bands{grid-template-columns:repeat(2,minmax(0,1fr))}.band-head{margin:20px 0 10px}.logfoot{flex-wrap:wrap;margin-top:17px}}
+@media(max-width:360px){.brand-icon{display:none}.legend{font-size:11px}.face-bottom .micro{letter-spacing:0}.read-mark{font-size:11px}.soft{padding:6px}.knob{width:48px}.tuner{grid-template-columns:minmax(0,1fr) 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="brand-icon"><canvas class="symbol" data-icon="brand" aria-hidden="true"></canvas></div><div><h1>雨夜电台</h1><small>RAINLINE RADIO</small></div></div><div class="utility"><span class="tag"><i class="lamp"></i>接收机就绪</span><button class="sound" id="sound" aria-pressed="false"><canvas class="symbol" data-icon="audio" aria-hidden="true"></canvas><span>打开声音</span></button></div></header>
+<main>
+<section class="receiver" aria-label="城市夜间调频接收机"><div class="deck">
+<div class="screen">
+<div class="face-top"><b class="micro">图像接收窗 / VISION</b><span class="sigbars" aria-label="信号强度"><i></i><i></i><i></i><i></i></span></div>
+<div class="artbox"><canvas id="scene" width="512" height="320" role="img" aria-label="雨夜里的末班渡轮"></canvas><span class="overlay-text" id="call">RL—01 / FERRY</span></div>
+<div class="face-bottom"><span id="scene-place">南岸 · 旧客运码头</span><span class="clock" id="clock">23:48</span></div>
+</div>
+<div class="control">
+<div class="row"><span class="micro">调频接收 / FM</span><span class="grille" aria-hidden="true"></span></div>
+<div class="freq"><span id="readout">89.3</span><small>MHz</small></div>
+<h2 id="station-name">末班渡口</h2><p class="excerpt" id="excerpt"></p>
+<button class="soft" id="open-mail"><canvas class="symbol" data-icon="mail" aria-hidden="true"></canvas><span>拆开来信</span></button>
+<div class="tuner"><div><label class="dial-label" for="scale">手动调谐 / TUNING</label><div class="tune-scale"><input id="scale" type="range" min="880" max="1080" value="893" step="1" aria-label="调谐频率"></div><div class="legend" aria-hidden="true"><span>88</span><span>93</span><span>98</span><span>103</span><span>108</span></div></div><div id="knob" class="knob" role="slider" tabindex="0" aria-label="调谐旋钮，上下拖动或按方向键" aria-valuemin="88" aria-valuemax="108" aria-valuenow="89.3" title="上下拖动旋钮，或使用方向键微调"></div></div>
+</div></div></section>
+<section aria-labelledby="band-title"><div class="band-head"><h2 id="band-title">频率手册</h2><span class="subnum" id="count">已拆阅 0 / 4</span></div><div class="bands" id="bands"></div></section>
+</main><footer class="logfoot"><span>点选预设电台，或拖动旋钮寻找信号。</span><span>FM 88.0 — 108.0 MHz</span></footer></div>
+<dialog id="letter" aria-labelledby="letter-title"><article><div class="dialog-head"><span class="mail-no" id="mail-no"></span><button id="close-mail" class="close" aria-label="合起来信">×</button></div><h2 id="letter-title"></h2><div class="paper" id="paper"></div><div class="dialog-foot"><span id="signature"></span><span class="stamp" id="stamp"></span></div></article></dialog>
+<script>
+"use strict";
+
+const stations = [
+ {f:893, name:"末班渡口", code:"RL—01 / FERRY", place:"南岸 · 旧客运码头", time:"23:48", icon:"boat", tint:"#b9d7a5", palette:["#172c29","#304c41","#516f57","#78956b","#a1b888","#d5dfac","#ffac73"], alt:"江面上的双层渡轮亮着舷窗，远岸吊机和月亮倒映在水面。", line:"雨停了一分钟，够最后一个人上船。", title:"给捡到蓝伞的人", note:["我开了三十年渡船，就服这把伞。昨晚风把三个人的伞都翻了个面，它还好端端靠在船头，伞尖滴出来的水，正好落进一个空鱼罐头里。","末班靠岸时，修表的阿岑把它借走了。我把罐头搁上窗台。今天下雨，它敲起来还是昨晚那个调。"], signed:"南岸渡轮 · 老魏", mark:"南岸渡口"},
+ {f:947, name:"桥西修表铺", code:"RL—02 / CLOCKS", place:"桥西 · 石榴巷七号", time:"00:26", icon:"clock", tint:"#e0b886", palette:["#302a29","#53423b","#755d4c","#9d8061","#c4a079","#edcf9a","#ff996e"], alt:"修表铺里摆着三座大小不一的钟，雨珠沿着木框玻璃窗滑落。", line:"铺子里有十七只钟，各自认得一个整点。", title:"慢七分钟的钟", note:["老魏问我那把伞准不准时。我说，你这个人真奇怪，伞又没有表芯。回去一看，木柄上果然刻着一行小字：『见到天亮再回来。』","半夜楼上的小满来借螺丝刀，说她天台上的番茄架倒了。我把伞也塞给她。店里那只慢七分钟的钟刚好敲了十二下，我没调它。"], signed:"桥西修表铺 · 阿岑", mark:"石榴巷"},
+ {f:1012, name:"天台菜园", code:"RL—03 / ROOFTOP", place:"北街 · 文化楼楼顶", time:"02:13", icon:"leaf", tint:"#c8b6d9", palette:["#282737","#484456","#686078","#8d8199","#b4a4bb","#e1d2d8","#ffae88"], alt:"天台的水塔、藤架和一盆盆蔬菜映着夜色，远处有几户窗子亮着。", line:"番茄藤借走了天线，今晚信号有点甜。", title:"伞底下的小天气", note:["扶好架子以后，我把伞撑在天台上。番茄挤在伞下，一颗青的，一颗比青多那么一点点红。我在两颗中间系了一截线，明天来比一比。","楼下送报纸的姐姐经过，说油墨怕水。我把伞从番茄头上拿走。番茄还照样长，我想它们大概用不着知道现在几点。"], signed:"北街天台 · 小满", mark:"天台菜园"},
+ {f:1064, name:"早班印刷室", code:"RL—04 / PRESS", place:"东堤 · 晨报印刷室", time:"04:52", icon:"press", tint:"#a9cbdb", palette:["#202f37","#364e58","#526e79","#79949c","#a4bdbe","#dbe3d0","#ffa87a"], alt:"印刷室的大滚筒旁摞着晨报，窗外微亮，机器上的橙灯还亮着。", line:"第一张报纸还有点烫手，天快亮了。", title:"今日天气，背面见", note:["我在头一张试印的报纸背面，画了一把蓝伞。画到第八根伞骨时，窗外那阵雨正好收了。报纸折两折，搁进伞套，露出半个明天的日期。","五点十分，南岸第一班渡轮。老魏正弯腰收跳板。我把伞递过去，他举起来对着初亮的天看了一眼，说：『嗯，准时。』"], signed:"晨报发行班 · 阿棠", mark:"已见天亮"}
+];
+const W=512,H=320;
+function randomSource(seed){return function(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function paintScene(id){
+ const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const g=cv.getContext("2d"),p=stations[id].palette,r=randomSource(6071+id*2581);g.imageSmoothingEnabled=false;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ function poly(points,c){g.fillStyle=c;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+ function line(x,y,X,Y,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.lineCap="butt";g.beginPath();g.moveTo(x+.5,y+.5);g.lineTo(X+.5,Y+.5);g.stroke()}
+ function disk(x,y,a,c,b=a){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);g.fill()}
+ function wire(x,y,X,Y,sag,c){g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+X)/2,(y+Y)/2+sag,X,Y);g.stroke()}
+ function sky(h=195,moonX=340,moonY=57,moonR=29){
+  const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,p[1]);grad.addColorStop(.65,p[3]);grad.addColorStop(1,p[4]);g.fillStyle=grad;g.fillRect(0,0,W,H);
+  for(let i=0;i<3600;i++){const x=r()*W,y=r()*h;g.globalAlpha=.10+r()*.23;rect(x,y,1+r()*2,1,p[r()<.5?0:5])}g.globalAlpha=1;
+  disk(moonX,moonY,moonR,p[5]);
+  for(let i=0;i<34;i++){const y=moonY-moonR+r()*moonR*2,dy=y-moonY,len=Math.sqrt(Math.max(0,moonR*moonR-dy*dy));if(len>2){g.globalAlpha=.16;rect(moonX-len+r()*len,y,r()*len,1,p[3])}}g.globalAlpha=1;
+  for(let i=0;i<32;i++){const x=r()*560-25,y=16+r()*103,w=10+r()*55;g.globalAlpha=.18+r()*.19;rect(x,y,w,1+r()*2,p[i%2?2:4]);rect(x+w*.18,y-2,w*.52,1,p[3])}g.globalAlpha=1;
+ }
+ function city(base,min,max,front=false){
+  let x=-8;while(x<W){const w=6+Math.floor(r()*(front?29:18)),h=min+r()*(max-min),y=base-h;rect(x,y,w,h,p[front?1:2]);
+   if(r()<.42){rect(x+w*.22,y-3-r()*4,w*.48,8,p[front?1:2]);if(r()<.5)line(x+w*.5,y-2,x+w*.5,y-8-r()*6,p[2])}
+   if(front){for(let yy=y+5;yy<base-2;yy+=5)for(let xx=x+3;xx<x+w-2;xx+=5){if(r()<.34)rect(xx,yy,2,1+r()*2,p[r()<.10?5:3])}}
+   x+=w+1+r()*3;
+  }
+ }
+ function water(y){
+  rect(0,y,W,H-y,p[2]);for(let n=0;n<2300;n++){const yy=y+Math.pow(r(),1.35)*(H-y),x=r()*W;g.globalAlpha=.3+r()*.53;rect(x,yy,1+r()*(2+(yy-y)*.16),1,p[r()<.55?1:r()<.66?3:4])}g.globalAlpha=1;
+  for(let n=0;n<165;n++){let yy=y+r()*(H-y),x=350+(r()-.5)*(20+(yy-y)*.94);g.globalAlpha=.15+r()*.5;rect(x,yy,2+r()*12,1,p[5])}g.globalAlpha=1;
+ }
+ function crane(x,y,s){const L=(a,b,c,d,w=1)=>line(x+a*s,y+b*s,x+c*s,y+d*s,p[0],w*s);
+  L(-10,0,-4,-46,3);L(11,0,1,-46,3);L(-8,-5,6,-26);L(8,-5,-3,-26);L(-9,-23,5,-23,2);
+  L(-18,-44,40,-70,3);L(-17,-49,40,-70,2);L(-17,-49,-18,-44,3);L(-7,-52,0,-62,2);L(0,-62,7,-55,2);
+  for(let a=-14;a<35;a+=7){const b=-45-(a+18)*.45;L(a,b,a+4,b-5)}
+  L(36,-68,36,-36);L(37,-68,37,-36);L(34,-35,38,-35,2);rect(x-10*s,y-48*s,13*s,7*s,p[0]);rect(x-8*s,y-47*s,4*s,3*s,p[3]);
+ }
+ function ferry(){
+ sky(176,333,60,32);city(151,5,30);city(172,12,52,true);
+ // Warehouses, harbor cranes and the far quay.
+ poly([[0,154],[43,145],[71,155],[97,148],[126,158],[127,171],[0,171]],p[1]);
+ crane(59,167,1.12);crane(100,167,.70);
+ rect(0,170,W,7,p[0]);for(let i=0;i<78;i++){rect(r()*W,171+r()*5,2+r()*3,1,r()<.15?p[6]:p[3])}
+ water(177);
+ for(let i=0;i<155;i++){let x=135+r()*234,y=241+r()*27;g.globalAlpha=.2+r()*.4;rect(x,y,4+r()*22,1,p[0])}g.globalAlpha=1;
+ // The ferry: black steel hull, narrow lit decks, cabin windows and rigging.
+ poly([[122,218],[142,221],[151,217],[343,211],[354,205],[399,203],[384,225],[358,238],[175,247],[148,239]],p[0]);
+ poly([[130,222],[170,228],[360,218],[394,207],[390,213],[360,224],[169,235],[140,229]],p[3]);
+ line(153,240,360,230,p[2],2);line(171,245,355,236,p[4]);
+ poly([[160,211],[169,198],[339,190],[350,209],[344,214],[155,222]],p[4]);
+ poly([[159,211],[345,201],[348,211],[154,221]],p[1]);
+ for(let i=0;i<20;i++){let x=169+i*8.65,y=211-i*.47;rect(x,y,5,5,p[i%5===1?3:5]);line(x,y+5,x+4,y+5,p[2])}
+ poly([[179,196],[191,183],[315,178],[333,191],[333,195],[177,203]],p[1]);
+ poly([[189,188],[194,183],[311,178],[322,184],[321,190],[185,197]],p[4]);
+ for(let i=0;i<14;i++){let x=194+i*8.55,y=186-i*.39;rect(x,y,5,6,p[i%6===2?2:0]);rect(x,y,2,3,p[5])}
+ poly([[181,182],[310,175],[316,178],[180,186]],p[0]);poly([[154,201],[336,191],[344,194],[153,206]],p[0]);
+ poly([[235,179],[234,165],[244,163],[247,178]],p[0]);rect(234,165,10,3,p[4]);line(267,177,266,150,p[0],2);line(252,163,280,161,p[0]);line(266,151,313,177,p[1]);line(266,152,223,181,p[1]);
+ line(347,210,345,191,p[0],2);line(346,191,360,194,p[2]);line(346,192,353,194,p[6],2);
+ for(let k=0;k<6;k++){let x=348+k*7,y=204-k*.45;line(x,y,x,y+6,p[0])}line(348,204,386,201,p[0]);
+ [184,240,299,350].forEach((x,i)=>{disk(x,231-i*2.2,3,p[0]);disk(x,231-i*2.2,1,p[3])});
+ for(let i=0;i<50;i++){const x=115+r()*288;rect(x,246-(x-125)*.045+r()*6,r()*8+2,1,p[r()<.5?3:4])}
+ // Foreground pier, a mooring post and a slack chain frame the water.
+ poly([[0,268],[81,273],[151,297],[130,304],[0,285]],p[0]);poly([[0,265],[83,270],[151,296],[143,297],[0,273]],p[3]);
+ for(let n=0;n<12;n++){let x=n*12;line(x,267+x*.19,x-7,273+x*.2,p[1])}
+ rect(26,248,8,49,p[0]);rect(24,247,12,4,p[1]);rect(85,267,6,35,p[0]);wire(30,254,88,271,19,p[0]);wire(-12,250,29,254,12,p[0]);
+ rect(450,244,3,16,p[0]);disk(451,242,2,p[6]);poly([[445,258],[456,258],[460,263],[440,263]],p[0]);line(437,265,461,265,p[4]);
+ }
+ function shop(){
+ sky(187,400,59,23);city(151,10,41);city(173,8,45,true);water(175);
+ // View through a broad timber-framed window.
+ rect(0,0,72,H,p[0]);rect(456,0,56,H,p[0]);rect(68,0,9,247,p[2]);rect(77,0,3,247,p[0]);rect(355,0,6,230,p[0]);rect(358,0,1,223,p[3]);rect(76,84,380,5,p[1]);
+ for(let k=0;k<105;k++){const x=81+r()*370,y=r()*206;line(x,y,x-2,y+6+r()*12,p[3]);rect(x-2,y+8,1,2,p[5])}
+ rect(0,220,512,100,p[1]);poly([[0,234],[460,219],[512,234],[512,274],[0,295]],p[3]);poly([[0,290],[512,264],[512,320],[0,320]],p[0]);
+ for(let k=0;k<150;k++){const y=238+r()*43,x=r()*W;line(x,y-x*.035,x+3+r()*18,y-x*.035,p[2])}
+ function face(x,y,rad,hr,min){disk(x,y,rad+4,p[0]);disk(x,y,rad+2,p[3]);disk(x,y,rad,p[5]);disk(x,y,rad-3,p[4]);disk(x,y,rad-5,p[5]);
+  for(let i=0;i<60;i++){const a=Math.PI*i/30,cs=Math.sin(a),sn=-Math.cos(a),n=i%5===0?6:2;line(x+cs*(rad-3),y+sn*(rad-3),x+cs*(rad-3-n),y+sn*(rad-3-n),p[1],i%5===0?2:1)}
+  function hand(a,l,w){line(x,y,x+Math.sin(a)*l,y-Math.cos(a)*l,p[0],w)}hand((hr+min/60)*Math.PI/6,rad*.5,3);hand(min*Math.PI/30,rad*.72,2);disk(x,y,2,p[6])
+ }
+ rect(27,54,106,171,p[0]);rect(32,60,96,151,p[2]);poly([[24,64],[36,46],[82,28],[123,47],[135,64]],p[0]);poly([[36,56],[82,35],[122,55]],p[3]);rect(40,70,80,131,p[0]);face(80,104,33,0,26);rect(61,151,38,47,p[1]);line(80,147,77,182,p[4],2);disk(77,185,8,p[4]);rect(27,213,106,11,p[1]);
+ rect(164,223,109,6,p[0]);poly([[170,222],[175,187],[190,162],[244,161],[264,190],[267,222]],p[1]);face(218,191,31,0,19);rect(168,222,104,6,p[2]);
+ // Brass desk lamp, tiny dismantled watch and tools.
+ disk(377,230,33,p[1],5);line(376,227,379,174,p[0],6);line(379,173,352,137,p[1],7);disk(379,173,5,p[3]);
+ poly([[331,125],[349,120],[367,132],[372,151],[320,150]],p[0]);rect(321,148,50,4,p[5]);rect(327,152,37,2,p[6]);
+ rect(280,239,42,4,p[1]);line(288,244,323,251,p[0],2);disk(251,249,10,p[0],5);disk(251,248,7,p[5],3);
+ face(443,201,17,0,29);line(434,217,431,223,p[0],2);line(452,217,455,223,p[0],2);
+ }
+ function roof(){
+ sky(185,335,53,26);city(177,16,69);city(206,18,78,true);
+ poly([[0,215],[337,187],[512,194],[512,320],[0,320]],p[2]);poly([[0,200],[336,180],[512,185],[512,195],[338,190],[0,217]],p[0]);line(0,200,335,180,p[4]);
+ for(let i=0;i<220;i++){const x=r()*W,y=214+r()*106;rect(x,y,2+r()*10,1,p[r()<.5?1:3])}
+ // Water tank and the iron tower.
+ line(73,127,58,209,p[0],5);line(133,126,147,201,p[0],5);line(65,161,143,193,p[0],2);line(139,157,60,200,p[0],2);line(65,166,139,162,p[0],3);
+ rect(65,63,76,65,p[1]);disk(103,128,38,p[1],6);for(let n=0;n<12;n++){rect(67+n*6,65,2,62,p[n%3===0?3:2])}
+ disk(103,63,38,p[2],6);poly([[59,63],[102,38],[148,63],[139,67],[66,67]],p[0]);line(72,59,102,42,p[3]);rect(100,35,4,5,p[0]);[76,111,124].forEach(y=>rect(64,y,78,3,p[0]));
+ wire(172,67,420,70,32,p[0]);wire(171,70,427,72,37,p[1]);line(171,193,171,60,p[0],3);line(418,190,422,65,p[0],3);
+ // Tomato planters, bamboo supports and large silhouetted leaves.
+ function planter(x,y,w,h){poly([[x,y],[x+w,y-4],[x+w-6,y+h],[x+7,y+h+4]],p[1]);poly([[x-3,y-3],[x+w+3,y-7],[x+w+3,y],[x-2,y+5]],p[3]);for(let j=10;j<w-5;j+=12)line(x+j,y+6,x+j+2,y+h-1,p[2])}
+ function plant(x,y,h,s){const axis=x+s*10;line(x,y,axis,y-h,p[0],2);for(let q=0;q<9;q++){let yy=y-8-q*(h-11)/9,xx=x+(y-yy)/h*s*10,dir=q%2?1:-1,len=(5+r()*9)*(1-q*.045);
+  line(xx,yy,xx+dir*len,yy-5,p[1],2);poly([[xx+dir*(len*.6),yy-3],[xx+dir*(len*.9),yy-10],[xx+dir*(len+6),yy-12],[xx+dir*(len+1),yy-5]],p[q%3?0:1]);if(q%3===1){disk(xx+dir*(len-2),yy+2,3,p[q%2?4:6]);rect(xx+dir*(len-2)-1,yy,1,1,p[5])}}}
+ for(let k=0;k<3;k++){let x=178+k*61,y=238-k*3;line(x,y,x-5,y-90,p[2],3);line(x+16,y,x+22,y-88,p[1],2);plant(x+4,y-4,75+r()*16,k-1);plant(x+26,y-5,59,-1)}
+ line(171,161,325,156,p[1],2);line(171,178,325,173,p[2],2);planter(163,237,180,24);
+ for(let k=0;k<4;k++){const x=347+k*39,y=256+(k%2)*8;plant(x+14,y,35+r()*20,k%2?1:-1);planter(x,y,29,18)}
+ poly([[0,268],[64,256],[139,284],[118,320],[0,320]],p[0]);poly([[0,265],[65,253],[145,282],[119,290]],p[3]);planter(45,262,44,19);plant(63,262,45,-1);
+ }
+ function press(){
+ sky(178,378,59,23);city(144,10,37);city(168,12,41,true);
+ rect(0,0,61,190,p[0]);rect(440,0,72,190,p[1]);rect(57,0,10,173,p[1]);rect(69,0,3,166,p[4]);for(let x=168;x<438;x+=95){rect(x,0,5,173,p[1]);rect(x+4,0,1,170,p[3])}
+ rect(58,85,385,6,p[1]);rect(0,162,512,6,p[0]);rect(0,168,512,152,p[2]);
+ for(let i=0;i<380;i++){rect(r()*W,169+r()*151,r()*11+1,1,p[r()<.5?1:3])}
+ // Pendant shade, paper rolls and the feed bed of the printing machine.
+ line(120,0,120,44,p[0],2);poly([[116,42],[124,42],[145,58],[97,58]],p[0]);rect(98,58,46,3,p[5]);line(391,0,391,39,p[1],2);poly([[388,38],[394,38],[407,52],[375,52]],p[1]);rect(377,52,28,2,p[5]);
+ rect(45,193,254,51,p[0]);poly([[48,191],[104,156],[284,155],[298,194]],p[3]);poly([[48,192],[110,161],[279,160],[290,190]],p[1]);
+ function roller(x,y,X,Y,rx,ry){poly([[x,y-ry],[X,Y-ry],[X,Y+ry],[x,y+ry]],p[3]);disk(X,Y,rx,p[2],ry);disk(x,y,rx,p[4],ry);disk(x,y,rx*.74,p[2],ry*.78);disk(x,y,rx*.58,p[4],ry*.6);disk(x,y,rx*.25,p[0],ry*.27);line(x+4,y-ry,X,Y-ry,p[5]);}
+ roller(120,151,240,149,26,39);roller(153,180,266,174,17,24);
+ poly([[167,168],[262,162],[322,192],[230,206]],p[5]);for(let i=0;i<12;i++){const x=182+(i%4)*16,y=169+Math.floor(i/4)*6;line(x,y,x+17,y+8,p[3])}
+ rect(62,196,202,37,p[1]);rect(72,202,105,24,p[2]);for(let i=0;i<20;i++){rect(78+i*4.5,207,2,12,p[0])}disk(207,215,17,p[0]);disk(207,215,13,p[2]);disk(207,215,9,p[0]);line(208,216,227,224,p[4],3);disk(229,225,4,p[0]);rect(251,202,7,4,p[6]);rect(64,240,11,32,p[0]);rect(270,238,11,24,p[0]);
+ poly([[0,278],[359,221],[512,228],[512,320],[0,320]],p[0]);poly([[0,273],[361,218],[512,225],[512,241],[0,308]],p[3]);
+ function newspapers(x,y,w,n){for(let k=0;k<n;k++){let yy=y-k*2;poly([[x,yy],[x+w*.72,yy-10],[x+w,yy-4],[x+w*.27,yy+11]],p[k%3?4:2])}
+  let yy=y-(n-1)*2;poly([[x,yy],[x+w*.72,yy-10],[x+w,yy-4],[x+w*.27,yy+11]],p[5]);line(x+13,yy,x+w*.65,yy-7,p[0],2);
+  for(let j=0;j<4;j++){line(x+19+j*2,yy+2+j,x+w*.46,yy-2+j,p[2]);line(x+w*.51,yy-3+j,x+w*.71+4,yy-6+j,p[2])}}
+ newspapers(289,238,119,12);newspapers(339,260,126,10);newspapers(182,271,94,5);
+ }
+ [ferry,shop,roof,press][id]();
+ // A light halftone grain is baked once, leaving animation to the rain layer.
+ for(let i=0;i<13000;i++){const x=Math.floor(r()*W),y=Math.floor(r()*H);g.globalAlpha=.026+r()*.045;rect(x,y,1,1,p[i%2?0:5])}g.globalAlpha=1;
+ return cv;
+}
+
+function createAudio(){
+ let ctx,master,rain,filter,sine,hum,events,white,current=-1,clarity=1,beat=0,enabled=false;
+ function synth(){ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const length=Math.floor(ctx.sampleRate*3.7),buffer=ctx.createBuffer(1,length,ctx.sampleRate),channel=buffer.getChannelData(0),rng=randomSource(471);
+  for(let i=0;i<length;i++){channel[i]=(rng()*2-1)*.8}
+  white=ctx.createBufferSource();white.buffer=buffer;white.loop=true;
+  filter=ctx.createBiquadFilter();filter.type="lowpass";filter.Q.value=.22;rain=ctx.createGain();rain.gain.value=.07;
+  white.connect(filter).connect(rain).connect(master);white.start();
+  sine=ctx.createOscillator();sine.type="sine";hum=ctx.createGain();hum.gain.value=0;sine.connect(hum).connect(master);sine.start();
+ }
+ function ramp(param,value,constant=.12){param.setTargetAtTime(value,ctx.currentTime,constant)}
+ function tune(idx,quality){current=idx;clarity=quality;if(!ctx)return;
+  const q=idx<0?0:quality;const bed=idx<0?.095:[.105,.06,.085,.08][idx],freq=idx<0?2400:[1250,1500,2100,870][idx];
+  ramp(filter.frequency,freq+(1-q)*900);ramp(rain.gain,bed+(1-q)*.012);ramp(sine.frequency,[55,98,65,73.4][idx]||80);ramp(hum.gain,idx<0?0:[.024,.006,.009,.018][idx]*q);
+ }
+ function note(freq,dur,amp,type="sine",attack=.018,delay=0,endFreq=freq){
+  const t=ctx.currentTime+delay,osc=ctx.createOscillator(),env=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
+  env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(Math.max(.0002,amp*clarity),t+attack);env.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  osc.connect(env).connect(master);osc.start(t);osc.stop(t+dur+.03);osc.onended=()=>{osc.disconnect();env.disconnect()};
+ }
+ function tick(){if(!enabled||current<0||ctx.state!=="running")return;beat++;
+  if(current===0){if(beat%18===1){note(147,2.6,.079,"sine",.42,0,145);note(220,2.05,.028,"sine",.36,0,217)}if(beat%3===0)note(630+(beat%4)*81,.10,.013,"sine",.009,0,270)}
+  if(current===1){note(beat%2?1430:1080,.052,.046,"sine",.003,0,480);if(beat%24===1){note(660,1.75,.044);note(990,1.4,.014)}}
+  if(current===2&&beat%3===1){const tones=[392,523.25,440,659.25,587.33];note(tones[Math.floor(beat/3)%5],1.5,.036);note(tones[Math.floor(beat/3)%5]*2,.8,.012,"sine",.01,.05)}
+  if(current===3){note(105,.13,.051,"triangle",.014,0,60);note(297,.07,.024,"sine",.007,.20,156);if(beat%4===1)note(440,.16,.022,"sine",.022,.28,330)}
+ }
+ return {tune,async start(){if(!ctx)synth();await ctx.resume();if(ctx.state!=="running")throw Error("audio unavailable");enabled=true;beat=0;tune(current,clarity);ramp(master.gain,.65,.14);tick();events=setInterval(tick,520)},
+ async stop(){enabled=false;clearInterval(events);if(ctx){ramp(master.gain,0,.035);await new Promise(done=>setTimeout(done,180));await ctx.suspend()}}};
+}
+
+const $=id=>document.getElementById(id);
+function drawIcon(canvas,type,color){
+ const g=canvas.getContext("2d");canvas.width=64;canvas.height=64;g.scale(2,2);g.strokeStyle=color;g.fillStyle=color;g.lineWidth=1.65;g.lineJoin="round";g.lineCap="round";
+ const line=(...pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.stroke()};
+ const ring=(x,y,r,a=0,b=2*Math.PI)=>{g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
+ if(type==="brand"){g.lineWidth=2.4;for(let i=0;i<7;i++){let n=[5,12,17,23,17,12,5][i];line(4+i*4,16-n/2,4+i*4,16+n/2)}}
+ if(type==="audio"||type==="active"){line(4,13,10,13,17,7,17,25,10,19,4,19,4,13);if(type==="active"){ring(16,16,7,-.85,.85);ring(16,16,11,-.79,.79)}else{line(21,12,28,20);line(28,12,21,20)}}
+ if(type==="mail"){g.strokeRect(4,7,24,18);line(5,9,16,17,27,9)}
+ if(type==="boat"){line(3,18,28,16,24,23,8,23,3,18);line(8,17,9,11,22,11,24,16);line(13,10,13,7,19,7,19,10);line(3,26,7,25,11,26,15,25,19,26,23,25,28,26)}
+ if(type==="clock"){ring(16,16,11);ring(16,16,8.4);line(16,10,16,16,20,19);line(8,26,6,29);line(24,26,26,29)}
+ if(type==="leaf"){line(10,26,21,12);g.beginPath();g.moveTo(11,23);g.bezierCurveTo(5,13,14,7,26,6);g.bezierCurveTo(24,17,21,25,11,23);g.stroke();line(15,20,15,15);line(18,16,22,15)}
+ if(type==="press"){g.strokeRect(5,11,22,13);line(10,10,10,5,22,5,22,10);line(11,20,21,20,21,28,11,28,11,20);line(15,24,18,24);line(8,15,11,15)}
+}
+let read=new Set();try{const saved=JSON.parse(localStorage.getItem("rainline.letters.1")||"[]");if(Array.isArray(saved))for(const f of saved){if(stations.some(s=>s.f===f))read.add(f)}}catch{}
+const buttons=stations.map((s,i)=>{
+ const btn=document.createElement("button");btn.type="button";btn.className="preset";btn.style.setProperty("--sc",s.tint);
+ btn.innerHTML='<span class="card-top"><span class="band-freq">'+(s.f/10).toFixed(1)+' <small>FM</small></span><canvas class="symbol" aria-hidden="true"></canvas></span><span class="card-bottom"><span class="card-name">'+s.name+'</span><span class="read-mark"></span></span>';
+ btn.addEventListener("click",()=>setFrequency(s.f));$("bands").append(btn);drawIcon(btn.querySelector("canvas"),s.icon,s.tint);return btn;
+});
+document.querySelectorAll("[data-icon]").forEach(c=>drawIcon(c,c.dataset.icon,getComputedStyle(c).color));
+const scenes=stations.map((_,i)=>paintScene(i)),screen=$("scene"),ctx=screen.getContext("2d",{alpha:false});ctx.imageSmoothingEnabled=false;
+const raster=document.createElement("canvas");raster.width=128;raster.height=80;
+const ng=raster.getContext("2d"),noise=ng.createImageData(128,80),rng=randomSource(988);
+const rainRng=randomSource(1881),drops=Array.from({length:130},()=>({x:rainRng()*W,y:rainRng()*H,s:23+rainRng()*45,len:2+rainRng()*6}));
+const player=createAudio(),reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let freq=893,station=-1,quality=0,sounding=false,transition=false,frame=0,lastDraw=-200;
+function draw(t){
+ const sec=t/1000;if(station>=0){
+  ctx.globalAlpha=1;ctx.drawImage(scenes[station],0,0);ctx.save();
+  if(station===1){ctx.beginPath();ctx.rect(80,0,373,211);ctx.clip()}else if(station===3){ctx.beginPath();ctx.rect(73,0,367,161);ctx.clip()}
+  ctx.strokeStyle=stations[station].palette[5];ctx.lineWidth=.75;ctx.globalAlpha=.29;ctx.beginPath();
+  drops.forEach(d=>{const x=((d.x-sec*d.s*.29)%W+W)%W,y=(d.y+sec*d.s)%H;ctx.moveTo(x,y);ctx.lineTo(x-1.6,y+d.len)});ctx.stroke();ctx.restore();
+  if(station===0){ctx.globalAlpha=.3+.28*Math.sin(sec*2);ctx.fillStyle="#ffb880";ctx.fillRect(450,240,3,3);ctx.globalAlpha=1}
+ }else{ctx.fillStyle="#1d2a24";ctx.fillRect(0,0,W,H)}
+ if(quality<.94){
+  for(let n=0;n<noise.data.length;n+=4){const v=25+Math.floor(rng()*177);noise.data[n]=v*.83;noise.data[n+1]=v;noise.data[n+2]=v*.83;noise.data[n+3]=255}ng.putImageData(noise,0,0);
+  ctx.globalAlpha=station<0?.63:(1-quality)*.68;ctx.drawImage(raster,0,0,W,H);ctx.globalAlpha=1;
+ }
+}
+function animate(t){frame=0;if(document.hidden||reduced.matches)return;if(t-lastDraw>=90){draw(t);lastDraw=t}frame=requestAnimationFrame(animate)}
+function refreshAnimation(){if(frame)cancelAnimationFrame(frame);frame=0;draw(reduced.matches?0:performance.now());if(!document.hidden&&!reduced.matches)frame=requestAnimationFrame(animate)}
+function readStatus(){buttons.forEach((b,i)=>b.querySelector(".read-mark").textContent=read.has(stations[i].f)?"已读":"未读");$("count").textContent="已拆阅 "+read.size+" / 4";if(read.size===4)document.querySelector(".logfoot span").textContent="四封信都到齐了。蓝伞搭上了五点十分的第一班船。"}
+function setFrequency(value){
+ freq=Math.max(880,Math.min(1080,Math.round(Number(value))));let idx=stations.reduce((best,s,i)=>Math.abs(s.f-freq)<Math.abs(stations[best].f-freq)?i:best,0);
+ const distance=Math.abs(stations[idx].f-freq);station=distance<=5?idx:-1;quality=station<0?0:1-distance/7;const s=stations[station],fm=(freq/10).toFixed(1);
+ $("scale").value=String(freq);$("scale").setAttribute("aria-valuetext",fm+" 兆赫");$("knob").setAttribute("aria-valuenow",fm);$("knob").setAttribute("aria-valuetext",fm+" 兆赫");$("knob").style.setProperty("--angle",(-135+(freq-880)*1.35)+"deg");
+ $("readout").textContent=fm;$("station-name").textContent=s?s.name:"正在搜台";$("excerpt").textContent=s?s.line:"这里只有雨声和底噪，再转一点试试。";$("scene-place").textContent=s?s.place:"频段之间";$("clock").textContent=s?s.time:"--:--";$("call").textContent=s?s.code:"NO CARRIER";screen.setAttribute("aria-label",s?s.alt:"没有锁定电台时的雪花画面");
+ $("open-mail").disabled=!s;$("open-mail").querySelector("span").textContent=s&&read.has(s.f)?"重读来信":"拆开来信";
+ document.documentElement.style.setProperty("--accent",s?s.tint:"#9da89a");buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===station)));
+ const bars=Math.round(quality*4);document.querySelectorAll(".sigbars i").forEach((b,i)=>b.classList.toggle("on",i<bars));document.querySelector(".sigbars").setAttribute("aria-label","信号强度 "+bars+" / 4");
+ player.tune(station,quality);draw(reduced.matches?0:performance.now());
+}
+$("scale").addEventListener("input",e=>setFrequency(e.target.value));
+let drag=null;const knob=$("knob");
+knob.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={y:e.clientY,x:e.clientX,f:freq,id:e.pointerId};knob.setPointerCapture(e.pointerId);knob.focus()});
+knob.addEventListener("pointermove",e=>{if(drag&&e.pointerId===drag.id)setFrequency(drag.f+Math.round(((drag.y-e.clientY)+(e.clientX-drag.x))*.55))});
+knob.addEventListener("lostpointercapture",()=>{drag=null});
+knob.addEventListener("keydown",e=>{const moves={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-10,PageUp:10,Home:880-freq,End:1080-freq};if(e.key in moves){e.preventDefault();setFrequency(freq+moves[e.key])}});
+const dialog=$("letter");
+$("open-mail").addEventListener("click",()=>{if(station<0)return;const s=stations[station];$("mail-no").textContent=s.code+" · "+s.time;$("letter-title").textContent=s.title;$("signature").textContent=s.signed;$("stamp").textContent=s.mark;
+ const paragraphs=s.note.map(t=>{const p=document.createElement("p");p.textContent=t;return p});$("paper").replaceChildren(...paragraphs);dialog.showModal();read.add(s.f);try{localStorage.setItem("rainline.letters.1",JSON.stringify([...read]))}catch{}readStatus();$("open-mail").querySelector("span").textContent="重读来信";
+});
+$("close-mail").addEventListener("click",()=>dialog.close());dialog.addEventListener("click",e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
+$("sound").addEventListener("click",async()=>{if(transition)return;transition=true;const b=$("sound");b.setAttribute("aria-busy","true");try{if(sounding)await player.stop();else await player.start();sounding=!sounding;b.setAttribute("aria-pressed",String(sounding));b.querySelector("span").textContent=sounding?"关闭声音":"打开声音";drawIcon(b.querySelector("canvas"),sounding?"active":"audio",getComputedStyle(b).color)}catch{b.querySelector("span").textContent="重试声音";b.title="当前浏览器未能开启声音，可点击重试"}finally{transition=false;b.removeAttribute("aria-busy")}});
+reduced.addEventListener("change",refreshAnimation);document.addEventListener("visibilitychange",refreshAnimation);
+readStatus();setFrequency(893);refreshAnimation();
+</script>
+</body>
+</html>
+
